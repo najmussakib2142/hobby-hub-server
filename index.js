@@ -32,24 +32,45 @@ async function run() {
 
     const groupsCollection = client.db('groupDB').collection('groups')
 
-    app.post('/groups', async(req, res) => {
+    app.post('/groups', async (req, res) => {
       const newGroups = req.body;
       console.log(newGroups);
       const result = await groupsCollection.insertOne(newGroups)
       res.send(result)
     })
 
-    app.get('/groups/:id', async(req, res) => {
+    app.get('/groups/:id', async (req, res) => {
       const id = req.params.id
-      const query = {_id: new ObjectId(id)}
+      const query = { _id: new ObjectId(id) }
       const result = await groupsCollection.findOne(query)
       res.send(result)
     })
 
-    app.get('/groups', async(req, res) => {
+    app.get('/groups', async (req, res) => {
       const result = await groupsCollection.find().toArray();
       res.send(result)
     })
+
+    // app.get('/myGroups', async (req, res) => {
+    //   const email = req.query.email;
+    //   const query = { userEmail: email };
+    //   const result = await groupsCollection.find(query).toArray();
+    //   res.send(result);
+    // })
+
+    app.get('/myGroups', async (req, res) => {
+      const email = req.query.email;
+
+      let query = {};
+      if (email) {
+        query = { userEmail: email };
+      }
+
+      const result = await groupsCollection.find(query).toArray();
+      res.send(result);
+    });
+
+
 
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
