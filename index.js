@@ -51,25 +51,27 @@ async function run() {
       res.send(result)
     })
 
-    // app.get('/myGroups', async (req, res) => {
-    //   const email = req.query.email;
-    //   const query = { userEmail: email };
-    //   const result = await groupsCollection.find(query).toArray();
-    //   res.send(result);
-    // })
+    app.put('/groups/:id', async(req, res) => {
+      const id = req.params.id
+      const filter = {_id : new ObjectId(id)}
+      const options = { upsert: true };
+      const updatedGroup = req.body;
+      const updatedDoc = {
+        $set: updatedGroup
+      }
+      const result = await groupsCollection.updateOne(filter, updatedDoc,options)
+      res.send(result)
+    })
 
     app.get('/myGroups', async (req, res) => {
       const email = req.query.email;
-
       let query = {};
       if (email) {
         query = { userEmail: email };
       }
-
       const result = await groupsCollection.find(query).toArray();
       res.send(result);
     });
-
 
 
     // Send a ping to confirm a successful connection
