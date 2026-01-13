@@ -24,7 +24,6 @@ const client = new MongoClient(uri, {
 
 async function run() {
   try {
-    // this need to comment out before deployment
     await client.connect();
 
     const groupsCollection = client.db('groupDB').collection('groups')
@@ -82,7 +81,7 @@ async function run() {
         const categories = await groupsCollection.aggregate([
           { $group: { _id: "$category" } },
           { $project: { _id: 0, category: "$_id" } },
-          { $limit: 4 }
+          { $limit: 5 }
         ]).toArray();
 
         res.json(categories.map(c => c.category));
@@ -92,16 +91,15 @@ async function run() {
       }
     });
 
-    app.get('/groups/by-category', async (req, res) => {
-      const { category } = req.query;
-      if (!category) return res.status(400).json({ message: "Category is required" });
-
+    app.get('/api/groups/category/:categoryName', async (req, res) => {
       try {
-        const groups = await groupsCollection.find({ category }).toArray();
-        res.json(groups);
+        const category = req.params.categoryName;
+        // Correct variable name: groupsCollection
+        const query = { category: category };
+        const result = await groupsCollection.find(query).toArray();
+        res.send(result);
       } catch (error) {
-        console.error(error);
-        res.status(500).json({ message: "Failed to fetch groups" });
+        res.status(500).send({ message: "Error fetching category data" });
       }
     });
 
