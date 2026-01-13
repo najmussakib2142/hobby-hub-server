@@ -1,7 +1,7 @@
+require('dotenv').config()
 const express = require('express');
 const cors = require('cors');
 const app = express()
-require('dotenv').config()
 const port = process.env.PORT || 3000;
 const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 
@@ -24,6 +24,7 @@ const client = new MongoClient(uri, {
 
 async function run() {
   try {
+    // this need to comment out before deployment
     await client.connect();
 
     const groupsCollection = client.db('groupDB').collection('groups')
@@ -76,9 +77,38 @@ async function run() {
       res.send(result)
     })
 
+    app.get('/api/category', async (req, res) => {
+      try {
+        const categories = await groupsCollection.aggregate([
+          { $group: { _id: "$category" } },
+          { $project: { _id: 0, category: "$_id" } },
+          { $limit: 4 }
+        ]).toArray();
+
+        res.json(categories.map(c => c.category));
+      } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: "Failed to fetch categories" });
+      }
+    });
+
+    app.get('/groups/by-category', async (req, res) => {
+      const { category } = req.query;
+      if (!category) return res.status(400).json({ message: "Category is required" });
+
+      try {
+        const groups = await groupsCollection.find({ category }).toArray();
+        res.json(groups);
+      } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: "Failed to fetch groups" });
+      }
+    });
+
+
 
     // Send a ping to confirm a successful connection
-    await client.db("admin").command({ ping: 1 });
+    // await client.db("admin").command({ ping: 1 });
     // console.log("Pinged your deployment. You successfully connected to MongoDB!");
   } finally {
 
